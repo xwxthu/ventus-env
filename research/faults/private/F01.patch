@@ -1,0 +1,11 @@
+--- a/ventus/src/pipeline/DecodeUnit.scala
++++ b/ventus/src/pipeline/DecodeUnit.scala
+@@ -216,7 +216,7 @@
+     SRA->    List(N,N,N,B_N,N,N,CSR.N,N,A3_X,A2_RS2,A1_RS1,IMM_X,MEM_X,FN_SRA,N,M_X,N,N,N,N,N,N,Y,N,N,N,N),
+     SLLI->   List(N,N,N,B_N,N,N,CSR.N,N,A3_X,A2_IMM,A1_RS1,IMM_2,MEM_X,FN_SL,N,M_X,N,N,N,N,N,N,Y,N,N,N,N),
+     SRLI->   List(N,N,N,B_N,N,N,CSR.N,N,A3_X,A2_IMM,A1_RS1,IMM_2,MEM_X,FN_SR,N,M_X,N,N,N,N,N,N,Y,N,N,N,N),
+-    SRAI->   List(N,N,N,B_N,N,N,CSR.N,N,A3_X,A2_IMM,A1_RS1,IMM_2,MEM_X,FN_SRA,N,M_X,N,N,N,N,N,N,Y,N,N,N,N),
++    SRAI->   List(N,N,N,B_N,N,N,CSR.N,N,A3_X,A2_IMM,A1_RS1,IMM_2,MEM_X,FN_SR,N,M_X,N,N,N,N,N,N,Y,N,N,N,N),
+
+
+     MUL->    List(N,N,N,B_N,N,N,CSR.N,N,A3_X,A2_RS2,A1_RS1,IMM_X,MEM_X,FN_MUL,Y,M_X,N,N,N,N,N,N,Y,N,N,N,N),

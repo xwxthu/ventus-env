@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "gpgpu_commit": "a17507dc69e269981e7ec8cc32fd44f64e880c03",
+  "cases": {
+    "F01": {
+      "category": "scalar_decode",
+      "patch": "F01.patch",
+      "source": "ventus/src/pipeline/DecodeUnit.scala",
+      "line": 219,
+      "change": "SRAI selects FN_SR instead of FN_SRA",
+      "predicate": "SRAI with rs1[31]=1 and shamt in 1..31",
+      "mnemonic": "srai",
+      "insn": "0x4032d313",
+      "kind": "XREG",
+      "rd": 6,
+      "input_index": 0,
+      "control_word": "0x7fffffe0",
+      "trigger_word": "0xffffffe0",
+      "ref_word": "0xfffffffc",
+      "mutant_word": "0x1ffffffc"
+    },
+    "F02": {
+      "category": "vector_arithmetic",
+      "patch": "F02.patch",
+      "source": "ventus/src/pipeline/ALU.scala",
+      "line": 105,
+      "change": "ScalarALU compares unsigned operands for FN_MIN",
+      "predicate": "VMIN with operands of opposite signs on an active lane",
+      "mnemonic": "vmin.vv",
+      "insn": "0x162201d7",
+      "kind": "VREG",
+      "rd": 3,
+      "input_index": 7,
+      "control_word": "0x7ffffff7",
+      "trigger_word": "0xfffffff7",
+      "ref_word": "0xfffffff7",
+      "mutant_word": "0x00000004"
+    },
+    "F03": {
+      "category": "load_sign_extension",
+      "patch": "F03.patch",
+      "source": "ventus/src/pipeline/LSU.scala",
+      "line": 106,
+      "change": "ByteExtract selects bit 7 as the sign of byte 1",
+      "predicate": "Signed byte load at address mod 4 = 1, with containing word[7] != word[15]",
+      "mnemonic": "vlb12.v",
+      "insn": "0x001081fb",
+      "kind": "VREG",
+      "rd": 3,
+      "input_index": 13,
+      "control_word": "0x5a3c0055",
+      "trigger_word": "0x5a3c8055",
+      "ref_word": "0xffffff80",
+      "mutant_word": "0x00000080"
+    }
+  }
+}

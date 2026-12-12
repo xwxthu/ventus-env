@@ -1,0 +1,11 @@
+--- a/ventus/src/pipeline/LSU.scala
++++ b/ventus/src/pipeline/LSU.scala
+@@ -103,7 +103,7 @@
+         (sel==="h3".U) -> Mux(!in(15)||isUInt, Cat(0.U(16.W),in(15,0)), Cat("hffff".U(16.W),in(15,0))),
+         (sel==="h8".U) -> Mux(!in(31)||isUInt, Cat(0.U(24.W),in(31,24)), Cat("hffffff".U(24.W),in(31,24))),
+         (sel==="h4".U) -> Mux(!in(23)||isUInt, Cat(0.U(24.W),in(23,16)), Cat("hffffff".U(24.W),in(23,16))),
+-        (sel==="h2".U) -> Mux(!in(15)||isUInt, Cat(0.U(24.W),in(15,8)), Cat("hffffff".U(24.W),in(15,8))),
++        (sel==="h2".U) -> Mux(!in(7)||isUInt, Cat(0.U(24.W),in(15,8)), Cat("hffffff".U(24.W),in(15,8))),
+         (sel==="h1".U) -> Mux(!in(7)||isUInt, Cat(0.U(24.W),in(7,0)), Cat("hffffff".U(24.W),in(7,0)))
+       )
+     )
