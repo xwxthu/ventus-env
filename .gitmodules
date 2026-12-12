@@ -1,11 +1,11 @@
 [submodule "spike"]
 	path = spike
-	url = https://github.com/THU-DSP-LAB/ventus-gpgpu-isa-simulator.git
-	branch = develop
+	url = https://github.com/xwxthu/ventus-gpgpu-isa-simulator.git
+	branch = gvm-thesis
 [submodule "gpgpu"]
 	path = gpgpu
-	url = https://github.com/THU-DSP-LAB/ventus-gpgpu.git
-	branch = develop
+	url = https://github.com/xwxthu/ventus-gpgpu.git
+	branch = gvm-thesis
 [submodule "driver"]
 	path = driver
 	url = https://github.com/THU-DSP-LAB/ventus-driver.git
