@@ -7,6 +7,7 @@ import datetime
 import hashlib
 import importlib.util
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import re
@@ -60,7 +61,8 @@ def parse(path):
 
 
 def analyze(out):
-    expected = json.loads((out / "plan.json").read_text())["logs"]
+    plan = json.loads((out / "plan.json").read_text())
+    expected = plan["logs"]
     rows, counts = [], collections.defaultdict(collections.Counter)
     for name in expected:
         path = out / "logs" / name
@@ -71,6 +73,18 @@ def analyze(out):
             rows.append(dict(log=name, result="missing"))
             continue
         row = parse(path)
+        if plan.get("coverage") and name.split("/")[0].endswith("-gvm"):
+            coverage = path.with_suffix(".jsonl")
+            row["coverage_instances"] = 0
+            if coverage.is_file():
+                try:
+                    samples = [json.loads(line) for line in coverage.read_text().splitlines()]
+                    if samples and all(x.get("schema") == "ventus.gvm.coverage" for x in samples):
+                        row["coverage_instances"] = len(samples)
+                        row["coverage_sha256"] = hashlib.sha256(coverage.read_bytes()).hexdigest()
+                except (ValueError, AttributeError):
+                    pass
+            stats["without_coverage"] += int(not row["coverage_instances"])
         stats[row["result"]] += 1
         stats["logs_with_error"] += row["gvm_error"]
         stats["logs_with_warning"] += row["gvm_warning"]
@@ -83,7 +97,7 @@ def analyze(out):
         writer.writeheader()
         for row in rows:
             writer.writerow({k: json.dumps(v) if isinstance(v, dict) else v for k, v in row.items()})
-    return int(any(r["result"] != "ok" or r["rc"] != "0" or r["gvm_error"] for r in rows))
+    return int(any(r["result"] != "ok" or r["rc"] != "0" or r["gvm_error"] or r.get("coverage_instances") == 0 for r in rows))
 
 
 def load_runner(out):
@@ -104,7 +118,19 @@ def now():
 
 
 def launch(out, args):
+    if multiprocessing.get_start_method() != "fork":
+        raise SystemExit("Linux fork multiprocessing is required for isolated worker logs.")
     main, cases, options = load_runner(out)
+    runner = sys.modules["ventus_regression_test.runner"]
+    execute = runner._run_single_rep
+    def isolated(job, env, compile_env):
+        env.pop("VENTUS_GVM_COVERAGE", None)
+        env["VENTUS_VERILATOR_SEED"] = str(args.seed + job.run_idx - 1)
+        if args.coverage and job.backend.env_backend.startswith("gvm-"):
+            path = runner._run_log_path(job.backend.name, job.testcase.name, job.run_idx, job.total_reps)
+            env["VENTUS_GVM_COVERAGE"] = str(path.with_suffix(".jsonl"))
+        return execute(job, env, compile_env)
+    runner._run_single_rep = isolated
     logs = []
     for mode in MATRIX.split(";"):
         backend = options.normalize_backend(mode.split(":")[0])
@@ -115,7 +141,8 @@ def launch(out, args):
     params = ["--matrix", MATRIX, "--repeat", str(args.repeat), "-j", str(args.jobs),
               "--progress", "ci", "--numactl", args.numa, "--timeout-scale", str(args.timeout_scale)]
     plan = dict(start=now(), args=params, prefix=os.getenv("VENTUS_INSTALL_PREFIX"),
-                cpus=sorted(os.sched_getaffinity(0)), load=os.getloadavg(), logs=logs)
+                cpus=sorted(os.sched_getaffinity(0)), load=os.getloadavg(), logs=logs,
+                seed=args.seed, coverage=args.coverage, overlay=str(args.overlay.resolve()) if args.overlay else None)
     (out / "plan.json").write_text(json.dumps(plan, indent=2)+"\n")
     if args.dry_run:
         return 0
@@ -129,6 +156,14 @@ def launch(out, args):
         files = sorted(p.name for p in libs.glob("*.so") if p.name.startswith(("libVentus", "libgvm", "libpocl", "libventus")))
         if files:
             subprocess.run(["sha256sum", *files], cwd=libs, stdout=fp, check=True)
+    if args.overlay:
+        overlay = args.overlay.resolve()/"lib"
+        names = sorted(p.name for p in overlay.glob("*.so"))
+        if names != ["libVentusGVM-nocache.so", "libVentusGVM-withcache.so"] or len(list(overlay.iterdir())) != 2:
+            raise ValueError("Expected exactly the two GVM libraries in the overlay")
+        with (out/"overlay.sha256").open("w") as fp:
+            subprocess.run(["sha256sum", *names], cwd=overlay, stdout=fp, check=True)
+        os.environ["LD_LIBRARY_PATH"] = str(overlay)+":"+os.environ.get("LD_LIBRARY_PATH", "")
     sys.argv = ["regression-test.py", *params]
     with (out / "regression.log").open("w") as log:
         os.dup2(log.fileno(), 1)
@@ -148,6 +183,9 @@ if __name__ == "__main__":
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--numa", default="auto", choices=["auto", "off", "require"])
     p.add_argument("--timeout-scale", type=float, default=1.0)
+    p.add_argument("--overlay", type=Path)
+    p.add_argument("--coverage", action="store_true")
+    p.add_argument("--seed", type=int, default=10086)
     p.add_argument("--analyze", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()

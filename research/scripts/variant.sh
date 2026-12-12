@@ -12,7 +12,9 @@ exec >"$out/build.log" 2>&1
 date -Is >"$out/started"
 jobs=${JOBS:-16}
 modes=${MODES:-nocache}
-printf 'jobs=%s modes=%s\n' "$jobs" "$modes" >"$out/config"
+targets=${TARGETS:-both}
+[[ "$targets" =~ ^(both|gvm|rtl)$ ]] || exit 2
+printf 'jobs=%s modes=%s targets=%s\n' "$jobs" "$modes" "$targets" >"$out/config"
 git -C gpgpu rev-parse HEAD >"$out/source.rev"
 git -C gpgpu submodule status --recursive >"$out/modules.txt"
 if grep -Eq '^[-+U]' "$out/modules.txt"; then echo "Submodules not pinned"; exit 2; fi
@@ -36,7 +38,7 @@ for mode in $modes; do
     *) echo "Unknown mode $mode"; exit 2 ;;
   esac
   opts=(-j"$jobs" RELEASE=1 GVM_TRACE=1 PREFIX="$out/overlay" GVM_REF_DIR="$root/install/lib")
-  make -C "$sim" "${opts[@]}" install
-  make -C "$sim" -f gvm.mk "${opts[@]}" install
+  if [[ $targets != gvm ]]; then make -C "$sim" "${opts[@]}" install; fi
+  if [[ $targets != rtl ]]; then make -C "$sim" -f gvm.mk "${opts[@]}" install; fi
 done
 (cd "$out" && sha256sum overlay/lib/*.so) >"$out/libraries.sha256"
