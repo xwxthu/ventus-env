@@ -49,3 +49,18 @@ The task is a single lexical change to a generated combinational module. A sourc
 The second trial takes the first survivor in a fixed ordering. A proposal affects the ordering by exact edit match, then matching line. The no-model baseline keeps source order. Screening checks only the visible data output, with or without 64 extra operand pairs on the same ten functions. The budget counts virtual positions in the precomputed list, not model calls or measured elapsed time. Every selected file is frozen before the independent judge runs. Repeated identical designs share a single proof.
 
 The domain audit is exploratory. It proves both outputs against the unmodified design separately for all 32 function codes, using all two-state inputs. Its extra function set covers observed inequivalent candidates only. The extra code-9 copy test in sensitivity.py was chosen after examining these results and cannot be used to improve the earlier blind score. The random-order control computes an expectation without replacement over the complete edit set.
+
+## Independent candidate discrimination
+
+These studies need the first ScalarALU directory with its local GVM observer, and the calibration and twelve new tasks from the search directory above. There are no model calls. Use Python 3.12, Icarus Verilog, Yosys and the same observer runtime. To verify an archive run the following command, replacing the variables with the four experiment directories.
+
+```bash
+bash research/gvm-harness/queries.sh verify "$alu" "$search" "$active" "$confirm"
+python3 -B -m unittest discover -s research/gvm-harness -v
+```
+
+To rerun the simulations and proofs, use `run` with two fresh output paths in the same order. The wrapper copies the three protocols and never overwrites an existing run. Initial verification reconstructs inputs, queries, solver decisions and scores from raw logs. A full rerun starts new simulation and proof processes. An arbitrary SAT witness can change with a different solver build. Compare the terminal sets separately from the paths taken.
+
+1. [Disjoint source lines](protocols/active.md) are sampled by active_sample.py. active.py constructs a miter from the surviving candidates alone. It requests one public data-output value per counterexample and records four-input random controls. Only active_score.py reads the original module for assessment after the decisions are frozen. The screening archives also hold separate fixed-input controls. Their outcomes do not guide SAT selection.
+2. [Exploratory refinement](protocols/refine.md) reuses this cohort. partitions.py precomputes candidate data outputs, ranks inputs by largest partition, then sum of squares and input order. partitions_audit.py proves which residual edits differ for any operand pair in a given set of functions. This analysis influenced the subsequent protocol.
+3. [Confirmation](protocols/confirm.md) samples unused variants of the same source lines. confirm.py compares arbitrary distinguishing witnesses with the partition heuristic followed by SAT when necessary. The independent confirm_score.py aggregates one-, two-, four-query and natural stopping results. ports.py checks the outputs separately on residual inequivalent designs. Query counts measure calls to the arithmetic specification. Simulation, enumeration, solver cost and wall time must be accounted for independently.
