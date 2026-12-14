@@ -1,5 +1,7 @@
 # GVM research on Ventus
 
+For the warp lifetime and dirty eviction study, start with [the independent RTL interventions](lifetime/README.md). R9 retains the identity of delayed writes. R10 postpones warp termination. R11 and R12 each modify R10 separately. The pinned hardware implements R12. The archived R11 patch is an experimental control. See [the Core experiments](core/README.md) and [the Harness protocol](gvm-harness/EXPERIMENTS.md) for the other comparisons.
+
 Use the pinned recursive submodules on the personal `gvm-thesis` branch. Run from the repository root in a clean shell. Each output path must be new. Keep raw logs and model credentials outside the source tree.
 
 ```bash

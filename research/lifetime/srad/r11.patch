@@ -1,0 +1,50 @@
+diff --git a/ventus/src/L2cache/Scheduler.scala b/ventus/src/L2cache/Scheduler.scala
+index 5de5780..8f79af1 100644
+--- a/ventus/src/L2cache/Scheduler.scala
++++ b/ventus/src/L2cache/Scheduler.scala
+@@ -142,13 +142,24 @@ class Scheduler(params: InclusiveCacheParameters_lite) extends Module
+ 
+   
+   schedule.a.bits.source := mshr_select
++  // A second MSHR can miss on a line that has left the directory while
++  // SourceD still holds the eviction. Compare the selected Get against the
++  // *victim* tags, not the outstanding replacement requests' tags. Set and
++  // slice stay in each MSHR's status until evictReadPending is cleared.
++  val evictVictimTag = Reg(Vec(params.mshrs, UInt(params.tagBits.W)))
++  val getWaitsForVictim = VecInit(mshrs.zipWithIndex.map { case (m, i) =>
++    evictReadPending(i) &&
++      evictVictimTag(i) === schedule.a.bits.tag &&
++      m.io.status.set === schedule.a.bits.set &&
++      m.io.status.l2cidx === schedule.a.bits.l2cidx
++  }).asUInt.orR
+   val writeBufferEntries = 8
+   val write_buffer =Module(new Queue(new WriteBufferEntry_lite(params),writeBufferEntries,false,true))
+   mshrs.zipWithIndex.foreach { case (m, i) =>
+     m.io.sinkd.valid := sinkD.io.resp.valid && (sinkD.io.resp.bits.source === i.asUInt)&&(sinkD.io.resp.bits.opcode===AccessAckData)
+     m.io.sinkd.bits  := sinkD.io.resp.bits
+     m.io.schedule.a.ready  := sourceA.io.req.ready&&(mshr_select===i.asUInt) &&
+-      !write_buffer.io.deq.valid && !evictReadPending(i)
++      !write_buffer.io.deq.valid && !evictReadPending(i) && !getWaitsForVictim
+     m.io.schedule.d.ready  := sourceD.io.req.ready&&(mshr_select===i.asUInt)&& requests.io.valid(i) && !flush_wb_priority && !evictReadPending(i)  // B-2 + srad-007 Bug3 fix(B): evict 读未完成不 pop(否则丢 refill D)
+     m.io.schedule.dir.ready:= directory.io.write.ready && (mshr_select===i.asUInt) &&
+       !evictReadPending(i) && fillCommitAllowed
+@@ -168,7 +179,10 @@ class Scheduler(params: InclusiveCacheParameters_lite) extends Module
+   write_buffer.io.deq.ready:= sourceA.io.req.ready
+   sourceA.io.req.bits:=Mux(write_buffer.io.deq.valid,write_buffer.io.deq.bits.req,schedule.a.bits)
+ 
+-  sourceA.io.req.valid:=Mux(write_buffer.io.deq.valid,write_buffer.io.deq.valid,schedule.a.valid)
++  // Match the MSHR ready gate on valid. Buffered writebacks must still
++  // drain, including the flow-through enqueue that ends the reservation.
++  sourceA.io.req.valid := write_buffer.io.deq.valid ||
++    (schedule.a.valid && !getWaitsForVictim)
+   sourceD.io.a.ready:= write_buffer.io.enq.ready
+ 
+   // A maintenance HintAck is a completion fence, not merely a directory-sweep
+@@ -398,6 +412,7 @@ class Scheduler(params: InclusiveCacheParameters_lite) extends Module
+       !directory.io.result.bits.hit && directory.io.result.bits.dirty && !directory.io.result.bits.flush
+     when(dirtyVictimAlloc) {
+       evictReadPending(i) := true.B
++      evictVictimTag(i) := directory.io.result.bits.victim_tag
+     }.elsewhen(sourceD.io.evict_read_done.valid &&
+                (m.io.status.set === sourceD.io.evict_read_done.bits.set) &&
+                (m.io.status.way === sourceD.io.evict_read_done.bits.way)) {

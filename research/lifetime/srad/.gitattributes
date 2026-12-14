@@ -1,0 +1,2 @@
+# Keep the exact whitespace of the archived git-apply context lines.
+*.patch -text whitespace=-blank-at-eol
