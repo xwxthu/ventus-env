@@ -1,0 +1,9 @@
+__pycache__/
+logs/
+runs/
+scratch/
+
+# NFS may retain an open replay script while a new revision is being written.
+.nfs*
+# Local extracts of logs, retained in the server-side archive.
+evidence/*.txt

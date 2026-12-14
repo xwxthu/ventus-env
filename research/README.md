@@ -26,3 +26,17 @@ python3 research/scripts/probes.py "$artifacts/injected" --expect injected \
 ```
 
 The [Harness pilot](gvm-harness/) separates source windows and replay evidence from local scoring. Use `TARGETS=gvm` or `TARGETS=rtl` for a single type of variant, and `MODES="nocache withcache"` to build both cache policies. For a two-library GVM-only overlay, `scripts/regression.py --overlay "$artifacts/variant/overlay" --coverage "$artifacts/observed"` writes a separate JSONL per GVM job. The default Verilator random seed is 10086 plus the zero-based repetition index.
+
+## Reproducing the investigations
+
+The starting point uses GPGPU a17507d and Spike 44b121e. Select a compatible checker and simulator pair for each study. Later experiments use the same R5 generated models with relinked controllers and Spike d264ace. Do not substitute the latest design when replaying a historical case.
+
+| Question | Reproduction entry |
+| --- | --- |
+| What happens when a warp ends before its last writeback? | [Store requests, drain, active lanes and paired timing](core/README.md) |
+| Can an extended destination silently alias another register? | [Historical FPU change and full destination sweep](history/README.md) |
+| Why did the narrow load alarms and delayed vector results occur? | [R8 and R9 regression audits, controls and isolated RTL change](scripts/loads/README.md) |
+| When do path order, barrier generations and atomic orders matter? | [Divergence, synchronization and single-word updates](semantics/README.md) |
+| Which matrix instructions reach hardware and how are fragments checked? | [Decoder and arithmetic](wmma/README.md), [online checks](wmma/ONLINE.md), [fragment replay](wmma/FRAGMENTS.md) |
+
+Raw waveforms, complete logs, model output and paper sources live in the separate experiment archive. The matrix study includes a few derived tables. Its links to text extracts from simulator and debugger logs refer to the local archive only.

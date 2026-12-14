@@ -1,0 +1,16 @@
+{
+  "direct/match": 32,
+  "fixed/match": 38,
+  "fixed/trap": 3,
+  "gvm-no-cache/match": 4,
+  "gvm-no-cache/undefined_rtl": 1,
+  "gvm-with-cache/match": 4,
+  "gvm-with-cache/undefined_rtl": 1,
+  "rtl-no-cache/match": 4,
+  "rtl-no-cache/undefined_rtl": 1,
+  "rtl-with-cache/match": 4,
+  "rtl-with-cache/undefined_rtl": 1,
+  "stock/match": 19,
+  "stock/split_instruction": 1,
+  "stock/trap": 21
+}

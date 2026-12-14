@@ -1,0 +1,17 @@
+--- a/riscv/processor.cc
++++ b/riscv/processor.cc
+@@ -950,7 +950,13 @@
+     // fall back to linear search
+     int cnt = 0;
+     insn_desc_t* p = &instructions[0];
+-    while ((insn.bits() & p->mask) != p->match)
++    // Ventus fetch reserves opcode 0x0a as four bytes (see insn_length).
++    // RVC quadrant 2 also matches its low two bits. Require a full opcode
++    // match here even after move-to-front reordering. Keep the illegal
++    // sentinel (mask == 0) and all operand/type checks in the handler.
++    const bool mma_opcode = (insn.bits() & 0x7f) == 0x0a;
++    while ((insn.bits() & p->mask) != p->match ||
++           (mma_opcode && p->mask && (p->mask & 0x7f) != 0x7f))
+       p++, cnt++;
+     desc = *p;
+ 

@@ -1,0 +1,14 @@
+{
+  "program_rows": 134,
+  "tile_launches": 512,
+  "unique_tiled_inputs": 18,
+  "monitor_trials": 836,
+  "paired_trials": 418,
+  "tiles": {
+    "dispatched": 448,
+    "checked": 7168,
+    "monitor": 0,
+    "gvm": 0,
+    "final": 0
+  }
+}

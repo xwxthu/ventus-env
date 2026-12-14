@@ -143,6 +143,8 @@ def launch(out, args):
     plan = dict(start=now(), args=params, prefix=os.getenv("VENTUS_INSTALL_PREFIX"),
                 cpus=sorted(os.sched_getaffinity(0)), load=os.getloadavg(), logs=logs,
                 seed=args.seed, coverage=args.coverage, overlay=str(args.overlay.resolve()) if args.overlay else None)
+    plan["settings"] = {k: os.environ[k] for k in ("VENTUS_GVM_STORE", "VENTUS_GVM_DRAIN", "VENTUS_GVM_DISASM_CACHE") if k in os.environ}
+    plan["reference"] = str(args.reference.resolve()) if args.reference else None
     (out / "plan.json").write_text(json.dumps(plan, indent=2)+"\n")
     if args.dry_run:
         return 0
@@ -156,10 +158,20 @@ def launch(out, args):
         files = sorted(p.name for p in libs.glob("*.so") if p.name.startswith(("libVentus", "libgvm", "libpocl", "libventus")))
         if files:
             subprocess.run(["sha256sum", *files], cwd=libs, stdout=fp, check=True)
+    if args.reference:
+        lib = args.reference.resolve()/"lib"
+        with (out/"reference.sha256").open("w") as fp:
+            subprocess.run(["sha256sum", "libgvmref.so"], cwd=lib, stdout=fp, check=True)
+        os.environ["LD_LIBRARY_PATH"] = str(lib)+":"+os.environ.get("LD_LIBRARY_PATH", "")
     if args.overlay:
         overlay = args.overlay.resolve()/"lib"
         names = sorted(p.name for p in overlay.glob("*.so"))
-        if names != ["libVentusGVM-nocache.so", "libVentusGVM-withcache.so"] or len(list(overlay.iterdir())) != 2:
+        required = ["libVentusGVM-nocache.so", "libVentusGVM-withcache.so"]
+        if names == required + ["libVentusGVM.so"]:
+            subprocess.run(["cmp", "-s", names[1], names[2]], cwd=overlay, check=True)
+        elif names != required:
+            raise ValueError("Unexpected GVM libraries")
+        if len(list(overlay.iterdir())) != len(names):
             raise ValueError("Expected exactly the two GVM libraries in the overlay")
         with (out/"overlay.sha256").open("w") as fp:
             subprocess.run(["sha256sum", *names], cwd=overlay, stdout=fp, check=True)
@@ -184,6 +196,7 @@ if __name__ == "__main__":
     p.add_argument("--numa", default="auto", choices=["auto", "off", "require"])
     p.add_argument("--timeout-scale", type=float, default=1.0)
     p.add_argument("--overlay", type=Path)
+    p.add_argument("--reference", type=Path, help="Isolated Spike prefix with lib/libgvmref.so")
     p.add_argument("--coverage", action="store_true")
     p.add_argument("--seed", type=int, default=10086)
     p.add_argument("--analyze", action="store_true")

@@ -1,0 +1,16 @@
+--- a/ventus/src/pipeline/scoreboard.scala
++++ b/ventus/src/pipeline/scoreboard.scala
+@@ -86,2 +86,3 @@
+   def read(addr: UInt): Bool = r(addr)
++  def pending: Bool = r.orR
+   def readBypassed(addr: UInt): Bool = _next(addr)
+@@ -141,3 +142,7 @@
+   dontTouch(io)
+-  io.delay:=read1|read2|read3|readm|readw|readb|readf|read_op_colV|read_op_colX
++  // Do not release a warp's register allocation while an older producer
++  // can still write it. ENDPRG is encoded as barrier with simt_stack_op.
++  val endprg = io.ibuffer_if_ctrl.barrier && io.ibuffer_if_ctrl.simt_stack_op
++  val endPending = endprg && (vectorReg.pending || scalarReg.pending || !io.fence_end)
++  io.delay:=read1|read2|read3|readm|readw|readb|readf|read_op_colV|read_op_colX|endPending
+ }
+\ No newline at end of file

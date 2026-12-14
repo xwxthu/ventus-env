@@ -1,0 +1,27 @@
+{
+  "source_revisions": {
+    "spike": "44b121e9f068ef8a2ddb50447d6ad2debdcc9948",
+    "gpgpu": "a17507dc69e269981e7ec8cc32fd44f64e880c03",
+    "gpgpu/dependencies/fpuv2": "7ea30df00f9353f2e8645b32665b13f9b3f69e6d",
+    "llvm": "8958d9d5cf5121a93f4d6230033062301c4164d6",
+    "driver": "4a19452f38ed412b690d7aff6fd2979fe374e106"
+  },
+  "seed": 10086,
+  "environment": "Fork Spike objects and isolated stock/fixed libspike_main.so, read-only pre-existing Ventus drivers and RTL/GVM simulators",
+  "dynamic_libraries": {
+    "stock/libspike_main.so": "653950bb847367204d8cffa7c25d669e5b95c3596f8e0e98ebdf97d44490722b",
+    "fixed/libspike_main.so": "4db7cdcfa003f2af8c54fa78fe25e27f04688bdb98be20e2586007948218b969",
+    "lib/libventus_driver.so": "47136dd49e179545bed403350c8c5bad736951076977653528c19a8a9238178a",
+    "lib/libspike_driver.so": "b4afe3aa8a7a0f8f3bcd1ca1f348aea2099fc8808f424ff5cf57e322269733e6",
+    "lib/libVentusGVM-nocache.so": "9378b1c77cba828197e609749cb2bc49d38558138087e9658bfaa486da90379b",
+    "lib/libVentusGVM-withcache.so": "5e6418f8bc3855a65847f241a1da14400b71c1e4184318e51dd95b6cb46512e5",
+    "lib/libVentusRTL-nocache.so": "11bbd8bc2ce2f40d71d773ff3ab49b824866642b007b700110b90545bab27876",
+    "lib/libVentusRTL-withcache.so": "1031c6e7dd47fac7f9afe7ec04288ca9dcb3976afbd6a41c738fa45bc5e4360c"
+  },
+  "upstream_patch_sha256": "a4c429fea26fb6ef7155b9399c8524e1b42ffd7566e4fe45fe3f5e1bda4437f4",
+  "identical_raw_csv_sha256": "97d862450c5d9bdc98f35af6f9277dad609dda4c577efcb08d19acb68d11e997",
+  "raw_csv_newlines": "CRLF, normalized to LF in this directory",
+  "identical_old_and_new_compiler_scan_sha256": "b17846a1bdb45a046d5db459f27f970c49658801f6499bf265b61524c238cfc6",
+  "full_rows": 134,
+  "retest_exit": 0
+}
