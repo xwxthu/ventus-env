@@ -9,7 +9,7 @@ import re
 import time
 
 ALIAS = "deepseek-flash"
-MAPPING = {"checked_utc": "2026-12-12", "version": "DeepSeek-V4.1-Flash-1017",
+MAPPING = {"checked_utc": "2026-12-14", "version": "DeepSeek-V4.1-Flash-1017",
            "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/"}
 KEY = Path.home()/".config/gvm-thesis/deepseek.key"
 

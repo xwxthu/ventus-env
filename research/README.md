@@ -40,3 +40,5 @@ The starting point uses GPGPU a17507d and Spike 44b121e. Select a compatible che
 | Which matrix instructions reach hardware and how are fragments checked? | [Decoder and arithmetic](wmma/README.md), [online checks](wmma/ONLINE.md), [fragment replay](wmma/FRAGMENTS.md) |
 
 Raw waveforms, complete logs, model output and paper sources live in the separate experiment archive. The matrix study includes a few derived tables. Its links to text extracts from simulator and debugger logs refer to the local archive only.
+
+[Retirement latency](core/frontier/README.md) compares three program-order policies on the same R9 hardware and binary. [ScalarALU experiments](gvm-harness/EXPERIMENTS.md) separate direct proposals, budgeted selection, independent reference checks and domain-specific equivalence. Run the offline checks without an API key.
