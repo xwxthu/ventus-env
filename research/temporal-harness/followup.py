@@ -39,14 +39,18 @@ def analyze(data,study,results):
             return int(len(candidates)==1 and candidates==a['exact'])
         fixed=start[:]
         active=start[:]
-        fixed_evals=active_evals=0
+        fixed_calls=fixed_evals=active_evals=0
         q=0
         # A competing control scans every provided transition from reset.
         for t,x in enumerate([n//2]+a['inputs']):
             if len(fixed)==1: break
             if t!=a['edge']+1:
                 fixed_evals+=len(fixed)
-                fixed=query(fixed,q,x)
+                fixed_calls+=1
+                if t==0:  # No assumption about output before the initial reset edge
+                    fixed=[j for j in fixed if menu[j][q,x][1]==step(m,x,q)[1]]
+                else:
+                    fixed=query(fixed,q,x)
             q=step(m,x,q)[1]
         path=[]
         first=[]
@@ -60,7 +64,7 @@ def analyze(data,study,results):
         if not path: first=start
         assert check(active) and set(a['exact'])<=set(fixed)
         yield dict(key=key,size=len(start),model_pass=int(rows[key]['short']),
-                   fixed_single=check(fixed),fixed_evals=fixed_evals,active_evals=active_evals,
+                   fixed_single=check(fixed),fixed_calls=fixed_calls,fixed_evals=fixed_evals,active_evals=active_evals,
                    active_calls=len(path),first_single=check(first),active_single=check(active),path=path)
 
 
@@ -79,6 +83,6 @@ if __name__=='__main__':
     for m in (S,R,''):
         sub=[r for r in rs if r['key'].startswith(m)]
         print(m or 'all',len(sub),{k:sum(r[k] for r in sub) for k in
-                ('fixed_single','fixed_evals','active_evals','first_single','active_single','active_calls')},
+                ('fixed_single','fixed_calls','fixed_evals','active_evals','first_single','active_single','active_calls')},
                 Counter(r['active_calls'] for r in sub))
     print(next(r for r in rs if r['key']=='ShiftBoard-19-10'))
